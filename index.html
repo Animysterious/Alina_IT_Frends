@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IT Friends // diary.ts — 6 днів у таборі</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            mono: ['"JetBrains Mono"', '"Fira Code"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            ide: {
+              bg: '#0D1117',
+              panel: '#161B22',
+              elevated: '#1F2630',
+              border: '#30363D',
+              text: '#E6EDF3',
+              muted: '#8B949E',
+              mint: '#3FB950',
+              cyan: '#58A6FF',
+              amber: '#D29922',
+              lavender: '#BC8CFF',
+              coral: '#FF7B72',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0D1117;
+      color: #E6EDF3;
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+      overflow-x: hidden;
+    }
+
+    .ide-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(48, 54, 61, 0.25) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(48, 54, 61, 0.25) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .line-nums {
+      counter-reset: line;
+    }
+
+    .line-nums > .code-line::before {
+      counter-increment: line;
+      content: counter(line);
+      display: inline-block;
+      width: 2.5rem;
+      margin-right: 1rem;
+      text-align: right;
+      color: #6E7681;
+      user-select: none;
+      font-size: 0.78rem;
+    }
+
+    .toast-enter {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast-exit {
+      transform: translateY(1rem);
+      opacity: 0;
+    }
+  </style>
+</head>
+<body class="ide-grid-bg antialiased selection:bg-ide-cyan/25 selection:text-ide-text min-h-screen flex flex-col">
+
+  <!-- Toast notification (no alert()) -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-11 right-4 z-50 pointer-events-none transition-all duration-300 toast-exit"
+  >
+    <div class="flex items-center gap-2.5 rounded-lg bg-ide-elevated text-ide-text px-4 py-2.5 shadow-2xl border border-ide-mint/50 text-xs">
+      <span class="text-ide-mint font-bold">[OK]</span>
+      <span id="toast-message">Збережено у localStorage</span>
+    </div>
+  </div>
+
+  <!-- Top IDE Window Bar & File Tabs -->
+  <header class="sticky top-0 z-40 bg-ide-panel/95 backdrop-blur border-b border-ide-border">
+    <div class="max-w-7xl mx-auto flex items-center justify-between px-3 sm:px-5 h-12">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+          <span class="w-3 h-3 rounded-full bg-[#FF5F56]"></span>
+          <span class="w-3 h-3 rounded-full bg-[#FFBD2E]"></span>
+          <span class="w-3 h-3 rounded-full bg-[#27C93F]"></span>
+        </div>
+        <span class="text-xs sm:text-sm font-semibold text-ide-text truncate">
+          <span class="text-ide-lavender">~/</span>it-friends<span class="text-ide-cyan">/diary</span>
+        </span>
+      </div>
+
+      <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto text-xs" aria-label="Вкладки файлів">
+        <a href="#hero" class="px-2.5 py-1.5 rounded-md bg-ide-elevated text-ide-mint border border-ide-border whitespace-nowrap">README.md</a>
+        <a href="#timeline" class="px-2.5 py-1.5 rounded-md text-ide-muted hover:text-ide-text hover:bg-ide-elevated/60 whitespace-nowrap">days[1..6].ts</a>
+        <a href="#gallery" class="px-2.5 py-1.5 rounded-md text-ide-muted hover:text-ide-text hover:bg-ide-elevated/60 whitespace-nowrap">gallery.json</a>
+        <a href="#team" class="px-2.5 py-1.5 rounded-md text-ide-muted hover:text-ide-text hover:bg-ide-elevated/60 whitespace-nowrap">mentors.tsx</a>
+        <a href="#notes" class="px-2.5 py-1.5 rounded-md text-ide-amber hover:bg-ide-elevated/60 whitespace-nowrap">notes.log</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-10 space-y-10">
+
+    <!-- README.md / Hero -->
+    <section id="hero" class="rounded-xl bg-ide-panel border border-ide-border shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-2.5 bg-ide-elevated border-b border-ide-border text-xs">
+        <div class="flex items-center gap-2">
+          <span class="text-ide-cyan font-semibold">README.md</span>
+          <span class="text-ide-muted">• UTF-8 • 6 days sprint</span>
+        </div>
+        <button
+          type="button"
+          id="toggle-edit-title-btn"
+          class="px-3 py-1 rounded-md bg-ide-bg hover:bg-ide-border/60 text-ide-amber border border-ide-border transition-colors"
+        >
+          editHeader()
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-8 line-nums space-y-4">
+        <div class="code-line flex flex-wrap items-center gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded bg-ide-mint/15 text-ide-mint border border-ide-mint/30">camp: "IT Friends"</span>
+          <span id="cohort-badge" class="px-2.5 py-1 rounded bg-ide-cyan/15 text-ide-cyan border border-ide-cyan/30">12–17 липня 2026</span>
+          <span class="px-2.5 py-1 rounded bg-ide-lavender/15 text-ide-lavender border border-ide-lavender/30">duration: 6_DAYS</span>
+        </div>
+
+        <h1 class="code-line text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-ide-text">
+          <span class="text-ide-lavender">const</span> <span id="cohort-heading">Як я провела свій табір</span> <span class="text-ide-amber">IT Friends</span>
+        </h1>
+
+        <p id="cohort-subtitle" class="code-line text-sm sm:text-base text-ide-muted max-w-3xl leading-relaxed">
+          // Рівно 6 інтенсивних днів у таборі IT Friends: від першого git init та макетів у Figma до нічного дебагу, мемів у чаті й фінального демо-дня.
+        </p>
+
+        <!-- Inline Header Editor -->
+        <form id="cohort-title-form" class="hidden mt-3 rounded-lg bg-ide-bg border border-ide-cyan/40 p-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="input-cohort-heading" class="block text-[11px] text-ide-cyan mb-1">heading</label>
+              <input
+                id="input-cohort-heading"
+                type="text"
+                required
+                class="w-full rounded-md bg-ide-panel border border-ide-border px-3 py-2 text-xs text-ide-text focus:outline-none focus:border-ide-cyan"
+              />
+            </div>
+            <div>
+              <label for="input-cohort-badge" class="block text-[11px] text-ide-cyan mb-1">dates / cohort</label>
+              <input
+                id="input-cohort-badge"
+                type="text"
+                required
+                class="w-full rounded-md bg-ide-panel border border-ide-border px-3 py-2 text-xs text-ide-text focus:outline-none focus:border-ide-cyan"
+              />
+            </div>
+          </div>
+          <div>
+            <label for="input-cohort-subtitle" class="block text-[11px] text-ide-cyan mb-1">comment</label>
+            <input
+              id="input-cohort-subtitle"
+              type="text"
+              required
+              class="w-full rounded-md bg-ide-panel border border-ide-border px-3 py-2 text-xs text-ide-text focus:outline-none focus:border-ide-cyan"
+            />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" id="reset-cohort-btn" class="px-3 py-1.5 rounded-md text-xs text-ide-muted hover:text-ide-text border border-ide-border">
+              reset()
+            </button>
+            <button type="submit" class="px-4 py-1.5 rounded-md text-xs font-semibold bg-ide-mint text-ide-bg hover:opacity-90">
+              saveHeader()
+            </button>
+          </div>
+        </form>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-xs">
+          <div class="rounded-lg bg-ide-bg border border-ide-border p-3">
+            <div class="text-ide-muted">days.length</div>
+            <div data-counter data-target="6" class="text-xl font-bold text-ide-mint mt-0.5 tabular-nums">0</div>
+          </div>
+          <div class="rounded-lg bg-ide-bg border border-ide-border p-3">
+            <div class="text-ide-muted">projects_shipped</div>
+            <div data-counter data-target="6" class="text-xl font-bold text-ide-cyan mt-0.5 tabular-nums">0</div>
+          </div>
+          <div class="rounded-lg bg-ide-bg border border-ide-border p-3">
+            <div class="text-ide-muted">friends_added</div>
+            <div data-counter data-target="18" class="text-xl font-bold text-ide-amber mt-0.5 tabular-nums">0</div>
+          </div>
+          <div class="rounded-lg bg-ide-bg border border-ide-border p-3">
+            <div class="text-ide-muted">memes_in_chat</div>
+            <div data-counter data-target="142" class="text-xl font-bold text-ide-lavender mt-0.5 tabular-nums">0</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-ide-muted">
+          <span id="sprint-telemetry-label">Телеметрія зміни • День 1/6</span>
+          <button
+            type="button"
+            id="replay-counters-btn"
+            class="px-2.5 py-1 rounded-md bg-ide-elevated hover:bg-ide-border/60 text-ide-cyan border border-ide-border transition-colors"
+          >
+            replayCounters()
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive 6-Day Timeline -->
+    <section id="timeline" class="rounded-xl bg-ide-panel border border-ide-border shadow-xl overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-ide-elevated border-b border-ide-border text-xs">
+        <div class="flex items-center gap-2">
+          <span class="text-ide-lavender font-semibold">days[1..6].ts</span>
+          <span class="text-ide-muted">// рівно 6 днів зміни IT Friends</span>
+        </div>
+        <span id="day-counter-badge" class="text-ide-mint">Day 1 / 6</span>
+      </div>
+
+      <div class="p-5 sm:p-7 space-y-5">
+        <!-- 6 Day Tabs -->
+        <div id="day-tabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" role="tablist" aria-label="6 днів табору">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Active Day Code Card -->
+        <div id="day-panel" class="rounded-xl bg-ide-bg border border-ide-border p-5 sm:p-7 line-nums">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Gallery with Filters & FileReader Upload -->
+    <section id="gallery" class="rounded-xl bg-ide-panel border border-ide-border shadow-xl overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-ide-elevated border-b border-ide-border text-xs">
+        <div class="flex items-center gap-2">
+          <span class="text-ide-amber font-semibold">gallery.json</span>
+          <span class="text-ide-muted">// фото, скріншоти та меми</span>
+        </div>
+        <div id="gallery-filters" class="flex flex-wrap gap-1.5" role="group" aria-label="Фільтри галереї">
+          <button data-filter="Усі" class="filter-btn px-3 py-1 rounded-md font-semibold bg-ide-cyan text-ide-bg">Усі</button>
+          <button data-filter="Кодинг і хакатон" class="filter-btn px-3 py-1 rounded-md bg-ide-bg text-ide-muted border border-ide-border hover:text-ide-text">Кодинг і хакатон</button>
+          <button data-filter="Дизайн" class="filter-btn px-3 py-1 rounded-md bg-ide-bg text-ide-muted border border-ide-border hover:text-ide-text">Дизайн</button>
+          <button data-filter="Меми й ком’юніті" class="filter-btn px-3 py-1 rounded-md bg-ide-bg text-ide-muted border border-ide-border hover:text-ide-text">Меми й ком’юніті</button>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-7 space-y-6">
+        <!-- Upload Photo Form -->
+        <form id="photo-upload-form" class="rounded-xl bg-ide-bg border border-ide-border p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div class="md:col-span-3">
+            <label for="photo-file" class="block text-[11px] text-ide-cyan mb-1">file (FileReader)</label>
+            <input
+              id="photo-file"
+              type="file"
+              accept="image/*"
+              required
+              class="block w-full text-xs text-ide-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-ide-elevated file:text-ide-text hover:file:bg-ide-border/60 cursor-pointer"
+            />
+          </div>
+          <div class="md:col-span-3">
+            <label for="photo-title" class="block text-[11px] text-ide-cyan mb-1">title</label>
+            <input
+              id="photo-title"
+              type="text"
+              required
+              placeholder="Демо нашої команди"
+              class="w-full rounded-md bg-ide-panel border border-ide-border px-3 py-1.5 text-xs text-ide-text focus:outline-none focus:border-ide-cyan"
+            />
+          </div>
+          <div class="md:col-span-2">
+            <label for="photo-category" class="block text-[11px] text-ide-cyan mb-1">category</label>
+            <select
+              id="photo-category"
+              class="w-full rounded-md bg-ide-panel border border-ide-border px-2.5 py-1.5 text-xs text-ide-text focus:outline-none focus:border-ide-cyan"
+            >
+              <option value="Кодинг і хакатон">Кодинг і хакатон</option>
+              <option value="Дизайн">Дизайн</option>
+              <option value="Меми й ком’юніті">Меми й ком’юніті</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <label for="photo-day" class="block text-[11px] text-ide-cyan mb-1">day (1..6)</label>
+            <select
+              id="photo-day"
+              class="w-full rounded-md bg-ide-panel border border-ide-border px-2.5 py-1.5 text-xs text-ide-text focus:outline-none focus:border-ide-cyan"
+            >
+              <option value="День 1">День 1</option>
+              <option value="День 2">День 2</option>
+              <option value="День 3">День 3</option>
+              <option value="День 4">День 4</option>
+              <option value="День 5">День 5</option>
+              <option value="День 6" selected>День 6</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <button
+              type="submit"
+              class="w-full rounded-md bg-ide-mint text-ide-bg font-semibold py-2 px-3 text-xs hover:opacity-90 transition-opacity"
+            >
+              upload()
+            </button>
+          </div>
+        </form>
+
+        <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Mentors & Friends Cards -->
+    <section id="team" class="rounded-xl bg-ide-panel border border-ide-border shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-2.5 bg-ide-elevated border-b border-ide-border text-xs">
+        <span class="text-ide-mint font-semibold">mentors.tsx</span>
+        <span class="text-ide-muted">// команда та нові друзі IT Friends</span>
+      </div>
+
+      <div class="p-5 sm:p-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <article class="rounded-lg bg-ide-bg border border-ide-border p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded bg-ide-cyan/15 text-ide-cyan text-xs font-bold">@tkoval</span>
+            <span class="text-[11px] text-ide-muted">Frontend</span>
+          </div>
+          <h3 class="text-sm font-bold text-ide-text">Тарас Коваль</h3>
+          <p class="text-xs text-ide-muted leading-relaxed">Ментор з фронтенду. Пояснював Git-конфлікти без паніки та вчив писати чисті PR.</p>
+        </article>
+
+        <article class="rounded-lg bg-ide-bg border border-ide-border p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded bg-ide-lavender/15 text-ide-lavender text-xs font-bold">@olysenko</span>
+            <span class="text-[11px] text-ide-muted">UI/UX</span>
+          </div>
+          <h3 class="text-sm font-bold text-ide-text">Олена Лисенко</h3>
+          <p class="text-xs text-ide-muted leading-relaxed">UI/UX менторка. Допомогла зібрати дизайн-систему, сітки та контрасти без зайвого шуму.</p>
+        </article>
+
+        <article class="rounded-lg bg-ide-bg border border-ide-border p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded bg-ide-amber/15 text-ide-amber text-xs font-bold">@mdorosh</span>
+            <span class="text-[11px] text-ide-muted">PM</span>
+          </div>
+          <h3 class="text-sm font-bold text-ide-text">Марта Дорош</h3>
+          <p class="text-xs text-ide-muted leading-relaxed">PM хакатону. Тримала спринт у тонусі та готувала найсмішніші меми для стендапу.</p>
+        </article>
+
+        <article class="rounded-lg bg-ide-bg border border-ide-border p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded bg-ide-mint/15 text-ide-mint text-xs font-bold">@dpavlenko</span>
+            <span class="text-[11px] text-ide-muted">Demo</span>
+          </div>
+          <h3 class="text-sm font-bold text-ide-text">Данило Павленко</h3>
+          <p class="text-xs text-ide-muted leading-relaxed">Дизайнер та пітчер. Зробив фінальну презентацію на День 6 так, що зал аплодував стоячи.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Personal Notes (localStorage) -->
+    <section id="notes" class="rounded-xl bg-ide-panel border border-ide-border shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-2.5 bg-ide-elevated border-b border-ide-border text-xs">
+        <span class="text-ide-amber font-semibold">notes.log</span>
+        <span id="notes-count" class="text-ide-muted">0 entries</span>
+      </div>
+
+      <div class="p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form id="note-form" class="lg:col-span-5 rounded-xl bg-ide-bg border border-ide-border p-5 space-y-3.5">
+          <div class="text-xs text-ide-mint font-semibold">// appendEntry(localStorage)</div>
+          <div>
+            <label for="note-title" class="block text-[11px] text-ide-cyan mb-1">title</label>
+            <input
+              id="note-title"
+              type="text"
+              required
+              placeholder="День 6 — Фінальний реліз"
+              class="w-full rounded-md bg-ide-panel border border-ide-border px-3 py-2 text-xs text-ide-text focus:outline-none focus:border-ide-amber"
+            />
+          </div>
+          <div>
+            <label for="note-mood" class="block text-[11px] text-ide-cyan mb-1">status</label>
+            <select
+              id="note-mood"
+              class="w-full rounded-md bg-ide-panel border border-ide-border px-3 py-2 text-xs text-ide-text focus:outline-none focus:border-ide-amber"
+            >
+              <option value="build: success">build: success</option>
+              <option value="debug: solved">debug: solved</option>
+              <option value="vibe: shipped">vibe: shipped</option>
+              <option value="memory: saved">memory: saved</option>
+            </select>
+          </div>
+          <div>
+            <label for="note-text" class="block text-[11px] text-ide-cyan mb-1">message</label>
+            <textarea
+              id="note-text"
+              rows="4"
+              required
+              placeholder="Запиши спогад або інсайт зі зміни IT Friends..."
+              class="w-full rounded-md bg-ide-panel border border-ide-border px-3 py-2 text-xs text-ide-text focus:outline-none focus:border-ide-amber"
+            ></textarea>
+          </div>
+          <button
+            type="submit"
+            class="w-full rounded-md bg-ide-cyan text-ide-bg font-semibold py-2.5 text-xs hover:opacity-90 transition-opacity"
+          >
+            commitNote()
+          </button>
+        </form>
+
+        <div id="notes-list" class="lg:col-span-7 space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- IDE Status Bar -->
+  <footer class="sticky bottom-0 z-30 bg-ide-panel border-t border-ide-border px-4 py-1.5 text-[11px] text-ide-muted">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <span class="text-ide-mint font-semibold">● main*</span>
+        <span>IT Friends • 6 days</span>
+        <span class="hidden sm:inline">0 errors, 0 warnings</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span>localStorage: active</span>
+        <span class="text-ide-cyan">JetBrains Mono</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // --- Cohort Header (localStorage) ---
+    const COHORT_KEY = 'it_friends_ide_cohort_v1';
+    const defaultCohort = {
+      heading: 'Як я провела свій табір',
+      badge: '12–17 липня 2026',
+      subtitle: '// Рівно 6 інтенсивних днів у таборі IT Friends: від першого git init та макетів у Figma до нічного дебагу, мемів у чаті й фінального демо-дня.'
+    };
+
+    function loadCohort() {
+      try {
+        const raw = localStorage.getItem(COHORT_KEY);
+        if (!raw) return { ...defaultCohort };
+        const parsed = JSON.parse(raw);
+        return {
+          heading: typeof parsed.heading === 'string' && parsed.heading.trim() ? parsed.heading.trim() : defaultCohort.heading,
+          badge: typeof parsed.badge === 'string' && parsed.badge.trim() ? parsed.badge.trim() : defaultCohort.badge,
+          subtitle: typeof parsed.subtitle === 'string' && parsed.subtitle.trim() ? parsed.subtitle.trim() : defaultCohort.subtitle
+        };
+      } catch (err) {
+        return { ...defaultCohort };
+      }
+    }
+
+    function applyCohortUI() {
+      const c = loadCohort();
+      document.getElementById('cohort-heading').textContent = c.heading;
+      document.getElementById('cohort-badge').textContent = c.badge;
+      document.getElementById('cohort-subtitle').textContent = c.subtitle;
+      document.getElementById('input-cohort-heading').value = c.heading;
+      document.getElementById('input-cohort-badge').value = c.badge;
+      document.getElementById('input-cohort-subtitle').value = c.subtitle;
+    }
+
+    const toggleEditBtn = document.getElementById('toggle-edit-title-btn');
+    const cohortForm = document.getElementById('cohort-title-form');
+    const resetCohortBtn = document.getElementById('reset-cohort-btn');
+
+    toggleEditBtn.addEventListener('click', () => {
+      cohortForm.classList.toggle('hidden');
+      if (!cohortForm.classList.contains('hidden')) {
+        document.getElementById('input-cohort-heading').focus();
+      }
+    });
+
+    cohortForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const updated = {
+        heading: document.getElementById('input-cohort-heading').value.trim() || defaultCohort.heading,
+        badge: document.getElementById('input-cohort-badge').value.trim() || defaultCohort.badge,
+        subtitle: document.getElementById('input-cohort-subtitle').value.trim() || defaultCohort.subtitle
+      };
+      try {
+        localStorage.setItem(COHORT_KEY, JSON.stringify(updated));
+      } catch (err) {
+        showToast('Помилка збереження заголовка');
+      }
+      applyCohortUI();
+      cohortForm.classList.add('hidden');
+      showToast('Заголовок зміни оновлено');
+    });
+
+    resetCohortBtn.addEventListener('click', () => {
+      try { localStorage.removeItem(COHORT_KEY); } catch (err) {}
+      applyCohortUI();
+      cohortForm.classList.add('hidden');
+      showToast('Скинуто до стандартного заголовка');
+    });
+
+    // --- Strictly 6 Days Data (День 1 .. День 6) ---
+    const daysData = [
+      {
+        day: 'День 1',
+        file: 'day-01.init.ts',
+        date: '12 липня',
+        title: 'Онбординг, знайомство та git init',
+        mood: 'status: hyped',
+        route: 'room-a -> squad-workspace',
+        summary: 'Отримали бейджі IT Friends, налаштували середовище, зробили перший комміт у спільний репозиторій і провели командні ігри.',
+        highlights: ['git clone & setup', '4 команди сформовано', 'вечірній tech-квіз'],
+        metrics: { days: 6, projects: 1, friends: 18, memes: 142, commits: 14, loc: 420, mentors: 4, snacks: 8 }
+      },
+      {
+        day: 'День 2',
+        file: 'day-02.figma.ts',
+        date: '13 липня',
+        title: 'Дизайн-спринт та прототипи у Figma',
+        mood: 'status: creative',
+        route: 'design-lab -> pitch-board',
+        summary: 'Намалювали wireframes, зібрали UI-кіт і перевірили сценарії користувача ще до написання продакшн-коду.',
+        highlights: ['UI-кіт компонентів', 'розбір контрастів', '2-хвилинні пітчі'],
+        metrics: { days: 6, projects: 2, friends: 18, memes: 142, commits: 29, loc: 980, mentors: 4, snacks: 15 }
+      },
+      {
+        day: 'День 3',
+        file: 'day-03.code.ts',
+        date: '14 липня',
+        title: 'Верстка, API та менторські рев’ю',
+        mood: 'status: focused',
+        route: 'code-lab -> mentor-desk',
+        summary: 'Перетворили макети на живі компоненти, підключили дані й розібралися з асинхронними запитами.',
+        highlights: ['local server up', 'code review', 'кава й меми'],
+        metrics: { days: 6, projects: 3, friends: 18, memes: 142, commits: 54, loc: 2150, mentors: 4, snacks: 24 }
+      },
+      {
+        day: 'День 4',
+        file: 'day-04.ui.ts',
+        date: '15 липня',
+        title: 'Адаптив, анімації та доступність',
+        mood: 'status: polished',
+        route: 'motion-track -> qa-check',
+        summary: 'Додали мікроінтеракції, SVG-графіку, перевірили сітки на мобільних екранах і прибрали візуальні баги.',
+        highlights: ['mobile-first grids', 'keyboard nav', 'вечірній шоурил'],
+        metrics: { days: 6, projects: 4, friends: 18, memes: 142, commits: 82, loc: 3490, mentors: 4, snacks: 33 }
+      },
+      {
+        day: 'День 5',
+        file: 'day-05.hackathon.ts',
+        date: '16 липня',
+        title: 'Міні-хакатон і нічний дебаг',
+        mood: 'status: adrenaline',
+        route: 'main-hall -> release-zone',
+        summary: 'За добу зібрали MVP проєкту, пережили пару несподіваних багів і зробили реліз за хвилину до дедлайну.',
+        highlights: ['MVP deployed', 'hotfix у команді', 'нічна піца'],
+        metrics: { days: 6, projects: 5, friends: 18, memes: 142, commits: 128, loc: 5120, mentors: 4, snacks: 46 }
+      },
+      {
+        day: 'День 6',
+        file: 'day-06.demo.ts',
+        date: '17 липня',
+        title: 'Демо-день, ретро та фінальний комміт',
+        mood: 'status: nostalgic',
+        route: 'demo-stage -> #it-friends',
+        summary: 'Презентували проєкти менторам і батькам, отримали сертифікати, обмінялися GitHub-профілями й закрили спринт.',
+        highlights: ['live demo пітчі', 'нагороди команд', 'спільне фото'],
+        metrics: { days: 6, projects: 6, friends: 18, memes: 142, commits: 164, loc: 6480, mentors: 4, snacks: 54 }
+      }
+    ];
+
+    // --- Animated Count-Up Counters ---
+    const counterFrames = new WeakMap();
+
+    function animateCounter(el, targetValue, duration = 900) {
+      const prevFrame = counterFrames.get(el);
+      if (prevFrame) cancelAnimationFrame(prevFrame);
+
+      const target = Math.max(0, Number(targetValue) || 0);
+      el.dataset.target = String(target);
+      const startTime = performance.now();
+
+      function tick(now) {
+        const progress = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(target * eased);
+        el.textContent = current.toLocaleString('uk-UA');
+
+        if (progress < 1) {
+          counterFrames.set(el, requestAnimationFrame(tick));
+        } else {
+          el.textContent = target.toLocaleString('uk-UA');
+          counterFrames.delete(el);
+        }
+      }
+
+      el.textContent = '0';
+      counterFrames.set(el, requestAnimationFrame(tick));
+    }
+
+    function syncDayMetricsToCounters(dayObj, replay = true) {
+      const m = dayObj.metrics;
+      const telemetryLabel = document.getElementById('sprint-telemetry-label');
+      if (telemetryLabel) {
+        telemetryLabel.textContent = `Телеметрія зміни • ${dayObj.day}/6 (${dayObj.file})`;
+      }
+
+      const heroCounters = document.querySelectorAll('#hero [data-counter]');
+      const targets = [m.days, m.projects, m.friends, m.memes];
+      heroCounters.forEach((el, i) => {
+        const val = targets[i] ?? Number(el.dataset.target) ?? 0;
+        el.dataset.target = String(val);
+        if (replay) animateCounter(el, val, 750);
+        else el.textContent = Number(val).toLocaleString('uk-UA');
+      });
+
+      document.querySelectorAll('#day-panel [data-counter]').forEach(el => {
+        const val = Number(el.dataset.target) || 0;
+        if (replay) animateCounter(el, val, 700);
+        else el.textContent = val.toLocaleString('uk-UA');
+      });
+    }
+
+    function replayAllCounters() {
+      const cur = daysData[activeDayIndex];
+      syncDayMetricsToCounters(cur, true);
+      showToast('Лічильники перезапущено');
+    }
+
+    // --- Gallery Data (Default + FileReader localStorage) ---
+    const GALLERY_STORAGE_KEY = 'it_friends_ide_gallery_v1';
+
+    const defaultGalleryItems = [
+      {
+        id: 'seed-g1',
+        title: 'Ранковий стендап команди',
+        category: 'Кодинг і хакатон',
+        day: 'День 3',
+        caption: 'Ділимося прогресом, блокерами та планами на спринт.',
+        accent: '#58A6FF',
+        isUserPhoto: false
+      },
+      {
+        id: 'seed-g2',
+        title: 'UI-кіт та токени у Figma',
+        category: 'Дизайн',
+        day: 'День 2',
+        caption: 'Єдина система кнопок, карток і моноширинної типографіки.',
+        accent: '#BC8CFF',
+        isUserPhoto: false
+      },
+      {
+        id: 'seed-g3',
+        title: 'Мем дня: "Works on my machine"',
+        category: 'Меми й ком’юніті',
+        day: 'День 5',
+        caption: 'Класика, яка зібрала найбільше реакцій у чаті загону.',
+        accent: '#D29922',
+        isUserPhoto: false
+      },
+      {
+        id: 'seed-g4',
+        title: 'Фінальний спринт хакатону',
+        category: 'Кодинг і хакатон',
+        day: 'День 5',
+        caption: 'Перевіряємо форми, стани завантаження та адаптив.',
+        accent: '#3FB950',
+        isUserPhoto: false
+      },
+      {
+        id: 'seed-g5',
+        title: 'Скетчі інтерфейсу на старті',
+        category: 'Дизайн',
+        day: 'День 1',
+        caption: 'Перші ідеї екранів ще до відкриття редактора.',
+        accent: '#58A6FF',
+        isUserPhoto: false
+      },
+      {
+        id: 'seed-g6',
+        title: 'Оплески після демо-дня',
+        category: 'Меми й ком’юніті',
+        day: 'День 6',
+        caption: 'Фінальний день 6-денного спринту IT Friends.',
+        accent: '#3FB950',
+        isUserPhoto: false
+      }
+    ];
+
+    function loadUserPhotos() {
+      try {
+        const raw = localStorage.getItem(GALLERY_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveUserPhotos(photos) {
+      try {
+        localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(photos));
+        return true;
+      } catch (err) {
+        showToast('Файл завеликий для localStorage');
+        return false;
+      }
+    }
+
+    // --- Render 6-Day Timeline ---
+    const dayTabsEl = document.getElementById('day-tabs');
+    const dayPanelEl = document.getElementById('day-panel');
+    const dayCounterBadge = document.getElementById('day-counter-badge');
+    let activeDayIndex = 0;
+
+    function renderTimeline() {
+      dayCounterBadge.textContent = `Day ${activeDayIndex + 1} / ${daysData.length}`;
+
+      dayTabsEl.innerHTML = daysData.map((item, idx) => {
+        const isActive = idx === activeDayIndex;
+        return `
+          <button
+            role="tab"
+            aria-selected="${isActive}"
+            data-day-index="${idx}"
+            class="day-tab text-left px-3 py-2.5 rounded-lg border transition-colors ${
+              isActive
+                ? 'bg-ide-elevated text-ide-mint border-ide-mint'
+                : 'bg-ide-bg text-ide-muted border-ide-border hover:text-ide-text'
+            }"
+          >
+            <div class="text-xs font-bold">${item.day}</div>
+            <div class="text-[11px] truncate opacity-80">${item.file}</div>
+          </button>
+        `;
+      }).join('');
+
+      const cur = daysData[activeDayIndex];
+      dayPanelEl.innerHTML = `
+        <div class="space-y-3">
+          <div class="code-line flex flex-wrap items-center gap-2 text-xs">
+            <span class="text-ide-lavender">export const</span>
+            <span class="text-ide-cyan font-bold">${cur.day}</span>
+            <span class="text-ide-muted">// ${cur.date} • ${cur.mood}</span>
+          </div>
+          <h3 class="code-line text-lg sm:text-2xl font-bold text-ide-text">${cur.title}</h3>
+          <p class="code-line text-xs sm:text-sm text-ide-muted leading-relaxed">${cur.summary}</p>
+          <div class="code-line text-xs text-ide-amber">route: "${cur.route}"</div>
+          <div class="pt-2 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div class="rounded-md bg-ide-panel border border-ide-border px-3 py-2">
+              <div class="text-ide-muted text-[10px]">commits</div>
+              <div data-counter data-target="${cur.metrics.commits}" class="text-sm font-bold text-ide-mint tabular-nums">0</div>
+            </div>
+            <div class="rounded-md bg-ide-panel border border-ide-border px-3 py-2">
+              <div class="text-ide-muted text-[10px]">lines_of_code</div>
+              <div data-counter data-target="${cur.metrics.loc}" class="text-sm font-bold text-ide-cyan tabular-nums">0</div>
+            </div>
+            <div class="rounded-md bg-ide-panel border border-ide-border px-3 py-2">
+              <div class="text-ide-muted text-[10px]">mentors</div>
+              <div data-counter data-target="${cur.metrics.mentors}" class="text-sm font-bold text-ide-lavender tabular-nums">0</div>
+            </div>
+            <div class="rounded-md bg-ide-panel border border-ide-border px-3 py-2">
+              <div class="text-ide-muted text-[10px]">coffee_snacks</div>
+              <div data-counter data-target="${cur.metrics.snacks}" class="text-sm font-bold text-ide-amber tabular-nums">0</div>
+            </div>
+          </div>
+          <div class="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+            ${cur.highlights.map(h => `
+              <div class="rounded-md bg-ide-panel border border-ide-border px-3 py-2 text-ide-text">
+                <span class="text-ide-mint mr-1.5">&gt;</span>${h}
+              </div>
+            `).join('')}
+          </div>
+          <div class="pt-3 flex items-center justify-between border-t border-ide-border/70">
+            <button id="prev-day" class="px-3 py-1.5 rounded-md bg-ide-panel border border-ide-border text-xs text-ide-text disabled:opacity-40" ${activeDayIndex === 0 ? 'disabled' : ''}>prevDay()</button>
+            <button id="next-day" class="px-3 py-1.5 rounded-md bg-ide-cyan text-ide-bg font-semibold text-xs disabled:opacity-40" ${activeDayIndex === daysData.length - 1 ? 'disabled' : ''}>nextDay()</button>
+          </div>
+        </div>
+      `;
+
+      syncDayMetricsToCounters(cur, true);
+
+      document.querySelectorAll('.day-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeDayIndex = Number(btn.dataset.dayIndex);
+          renderTimeline();
+        });
+      });
+
+      document.getElementById('prev-day')?.addEventListener('click', () => {
+        if (activeDayIndex > 0) { activeDayIndex--; renderTimeline(); }
+      });
+      document.getElementById('next-day')?.addEventListener('click', () => {
+        if (activeDayIndex < daysData.length - 1) { activeDayIndex++; renderTimeline(); }
+      });
+    }
+
+    // --- Render Gallery ---
+    const galleryGridEl = document.getElementById('gallery-grid');
+    let activeFilter = 'Усі';
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function renderGallery() {
+      const userPhotos = loadUserPhotos();
+      const allItems = [...userPhotos, ...defaultGalleryItems];
+      const filtered = activeFilter === 'Усі'
+        ? allItems
+        : allItems.filter(item => item.category === activeFilter);
+
+      if (filtered.length === 0) {
+        galleryGridEl.innerHTML = `
+          <div class="col-span-full rounded-xl border border-dashed border-ide-border bg-ide-bg p-8 text-center text-xs text-ide-muted">
+            // Немає елементів у фільтрі "${escapeHtml(activeFilter)}"
+          </div>
+        `;
+        return;
+      }
+
+      galleryGridEl.innerHTML = filtered.map(item => {
+        const media = item.isUserPhoto && item.imageData
+          ? `<img src="${item.imageData}" alt="${escapeHtml(item.title)}" class="w-full h-44 object-cover border-b border-ide-border" onerror="this.style.display='none'" />`
+          : `
+            <div class="h-44 bg-ide-bg border-b border-ide-border p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="px-2 py-0.5 rounded bg-ide-panel border border-ide-border text-ide-text">${escapeHtml(item.category)}</span>
+                <span class="text-ide-amber font-semibold">${escapeHtml(item.day)}</span>
+              </div>
+              <div class="text-xs text-ide-muted font-mono">
+                <span style="color:${item.accent}">return</span> <span class="text-ide-text">memory()</span>;
+              </div>
+            </div>
+          `;
+
+        const deleteBtn = item.isUserPhoto && item.imageData
+          ? `<button type="button" data-delete-photo="${escapeHtml(item.id)}" class="delete-photo-btn text-[11px] text-ide-coral hover:underline">rm</button>`
+          : '';
+
+        return `
+          <article class="rounded-xl bg-ide-bg border border-ide-border overflow-hidden flex flex-col">
+            ${media}
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-bold text-ide-text">${escapeHtml(item.title)}</h3>
+                ${deleteBtn}
+              </div>
+              <p class="text-xs text-ide-muted leading-relaxed">${escapeHtml(item.caption)}</p>
+              <div class="text-[11px] text-ide-cyan">${escapeHtml(item.day)} • ${escapeHtml(item.category)}</div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.delete-photo-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.deletePhoto;
+          const next = loadUserPhotos().filter(p => p.id !== id);
+          if (saveUserPhotos(next)) {
+            renderGallery();
+            showToast('Фото видалено');
+          }
+        });
+      });
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          const selected = b.dataset.filter === activeFilter;
+          b.className = selected
+            ? 'filter-btn px-3 py-1 rounded-md font-semibold bg-ide-cyan text-ide-bg'
+            : 'filter-btn px-3 py-1 rounded-md bg-ide-bg text-ide-muted border border-ide-border hover:text-ide-text';
+        });
+        renderGallery();
+      });
+    });
+
+    const photoForm = document.getElementById('photo-upload-form');
+    photoForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById('photo-file');
+      const titleInput = document.getElementById('photo-title');
+      const categoryInput = document.getElementById('photo-category');
+      const dayInput = document.getElementById('photo-day');
+
+      const file = fileInput.files && fileInput.files[0];
+      const title = titleInput.value.trim();
+      if (!file || !title) return;
+
+      if (!file.type.startsWith('image/')) {
+        showToast('Оберіть файл зображення');
+        return;
+      }
+      if (file.size > 1.5 * 1024 * 1024) {
+        showToast('Файл має бути до 1.5 МБ');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = typeof reader.result === 'string' ? reader.result : '';
+        if (!result) return;
+
+        const newPhoto = {
+          id: 'photo-' + Date.now(),
+          title,
+          category: categoryInput.value,
+          day: dayInput.value,
+          caption: 'Завантажено через FileReader у щоденник IT Friends.',
+          imageData: result,
+          isUserPhoto: true
+        };
+
+        const current = loadUserPhotos();
+        current.unshift(newPhoto);
+        if (saveUserPhotos(current)) {
+          photoForm.reset();
+          document.getElementById('photo-day').value = 'День 6';
+          activeFilter = 'Усі';
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            const selected = b.dataset.filter === 'Усі';
+            b.className = selected
+              ? 'filter-btn px-3 py-1 rounded-md font-semibold bg-ide-cyan text-ide-bg'
+              : 'filter-btn px-3 py-1 rounded-md bg-ide-bg text-ide-muted border border-ide-border hover:text-ide-text';
+          });
+          renderGallery();
+          showToast('Фото додано до галереї');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // --- Notes in localStorage ---
+    const STORAGE_KEY = 'it_friends_ide_notes_v1';
+    const noteForm = document.getElementById('note-form');
+    const notesListEl = document.getElementById('notes-list');
+    const notesCountEl = document.getElementById('notes-count');
+
+    const defaultNotes = [
+      {
+        id: 'seed-1',
+        title: 'День 1 — git init в IT Friends',
+        mood: 'memory: saved',
+        text: 'Перший стендап, знайомство з командою та відчуття, що попереду 6 крутих днів.',
+        createdAt: '12 липня, 20:00'
+      }
+    ];
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      toast.classList.remove('toast-exit');
+      toast.classList.add('toast-enter');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove('toast-enter');
+        toast.classList.add('toast-exit');
+      }, 2400);
+    }
+
+    function loadNotes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultNotes));
+          return defaultNotes;
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : defaultNotes;
+      } catch (err) {
+        return defaultNotes;
+      }
+    }
+
+    function saveNotes(notes) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(notes)); } catch (err) {}
+    }
+
+    function renderNotes() {
+      const notes = loadNotes();
+      notesCountEl.textContent = `${notes.length} entries`;
+
+      if (notes.length === 0) {
+        notesListEl.innerHTML = `
+          <div class="rounded-xl border border-dashed border-ide-border bg-ide-bg p-6 text-center text-xs text-ide-muted">
+            // Нотаток ще немає
+          </div>
+        `;
+        return;
+      }
+
+      notesListEl.innerHTML = notes.map(note => `
+        <article class="rounded-xl bg-ide-bg border border-ide-border p-4 space-y-2">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <h4 class="text-sm font-bold text-ide-text">${escapeHtml(note.title)}</h4>
+              <span class="px-2 py-0.5 rounded bg-ide-panel border border-ide-border text-[11px] text-ide-mint">${escapeHtml(note.mood)}</span>
+            </div>
+            <button type="button" data-delete-id="${escapeHtml(note.id)}" class="delete-note-btn text-[11px] text-ide-coral hover:underline">delete</button>
+          </div>
+          <p class="text-xs text-ide-muted leading-relaxed whitespace-pre-line">${escapeHtml(note.text)}</p>
+          <div class="text-[11px] text-ide-muted/70">${escapeHtml(note.createdAt)}</div>
+        </article>
+      `).join('');
+
+      document.querySelectorAll('.delete-note-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.deleteId;
+          saveNotes(loadNotes().filter(n => n.id !== id));
+          renderNotes();
+          showToast('Запис видалено');
+        });
+      });
+    }
+
+    noteForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('note-title').value.trim();
+      const mood = document.getElementById('note-mood').value;
+      const text = document.getElementById('note-text').value.trim();
+      if (!title || !text) return;
+
+      const createdAt = new Date().toLocaleString('uk-UA', {
+        day: 'numeric',
+        month: 'long',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const notes = loadNotes();
+      notes.unshift({ id: 'note-' + Date.now(), title, mood, text, createdAt });
+      saveNotes(notes);
+      noteForm.reset();
+      renderNotes();
+      showToast('Нотатку збережено');
+    });
+
+    // Init
+    applyCohortUI();
+    renderTimeline();
+    renderGallery();
+    renderNotes();
+
+    document.getElementById('replay-counters-btn')?.addEventListener('click', replayAllCounters);
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const el = entry.target;
+            animateCounter(el, Number(el.dataset.target) || 0, 800);
+          }
+        });
+      }, { threshold: 0.25 });
+
+      document.querySelectorAll('[data-counter]').forEach(el => observer.observe(el));
+    }
+  </script>
+</body>
+</html>
